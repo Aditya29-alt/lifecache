@@ -56,15 +56,32 @@ export default function HomePage() {
             </span>
           </div>
           <div className="flex items-center gap-3">
-            <Badge variant="secondary">Foundation</Badge>
+            <Badge variant="secondary" className="hidden sm:inline-flex">
+              Vault Ready
+            </Badge>
             <Button
-              variant="outline"
+              variant="ghost"
               size="sm"
               nativeButton={false}
               render={<Link href="/api/health" />}
             >
               <Activity className="size-3.5" />
-              Health Check
+              Health
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              nativeButton={false}
+              render={<Link href="/login" />}
+            >
+              Sign in
+            </Button>
+            <Button
+              size="sm"
+              nativeButton={false}
+              render={<Link href="/signup" />}
+            >
+              Get started
             </Button>
           </div>
         </div>
@@ -91,13 +108,20 @@ export default function HomePage() {
             <Button
               size="lg"
               nativeButton={false}
-              render={<Link href="/api/health" />}
+              render={<Link href="/timeline" />}
             >
-              Inspect System Health
+              Open Timeline
+            </Button>
+            <Button
+              variant="outline"
+              size="lg"
+              nativeButton={false}
+              render={<Link href="/login" />}
+            >
+              Sign in to Vault
             </Button>
             <span className="text-sm text-muted-foreground">
-              Milestone 1.1 active — Supabase Auth, pgvector schema, and Gemini
-              pipelines follow next.
+              Auth, pgvector schema, and private Storage wired for Milestone 1.2.
             </span>
           </div>
         </section>

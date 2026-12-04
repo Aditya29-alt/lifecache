@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { indexMemoryForSearch } from "@/lib/memories/indexing";
 import {
   listUserMemories,
   MEMORY_SELECT_COLUMNS,
@@ -112,6 +113,14 @@ export async function POST(request: Request) {
       { error: "Failed to save memory. Please try again." },
       { status: 500 },
     );
+  }
+
+  if (memory?.id) {
+    try {
+      await indexMemoryForSearch(supabase, user.id, memory.id);
+    } catch {
+      // Never block memory creation when embedding generation is unavailable.
+    }
   }
 
   return NextResponse.json({ memory }, { status: 201 });

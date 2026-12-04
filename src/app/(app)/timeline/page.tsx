@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import {
   AlertTriangle,
   Calendar,
@@ -26,6 +27,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
+import { listEvidenceMapForMemories } from "@/lib/memories/evidence";
 import {
   listUserMemories,
   partitionMemoriesByDate,
@@ -40,6 +42,7 @@ interface TimelinePageProps {
 }
 
 async function TimelineWorkspace({ searchParams }: TimelinePageProps) {
+  await connection();
   const params = await searchParams;
   const parsedQuery = listMemoriesQuerySchema.safeParse({
     page: params.page,
@@ -74,7 +77,8 @@ async function TimelineWorkspace({ searchParams }: TimelinePageProps) {
   const capturesResult = await supabase
     .from("captures")
     .select("id", { count: "exact", head: true })
-    .eq("user_id", user.id);
+    .eq("user_id", user.id)
+    .in("source_type", ["image", "document"]);
 
   const schemaReady = loadError === null && !capturesResult.error;
   const captureCount = capturesResult.count ?? 0;
@@ -88,6 +92,14 @@ async function TimelineWorkspace({ searchParams }: TimelinePageProps) {
   };
 
   const { dated, undated } = partitionMemoriesByDate(memories);
+  const evidenceMap =
+    memories.length > 0
+      ? await listEvidenceMapForMemories(
+          supabase,
+          user.id,
+          memories.map((m) => m.id),
+        ).catch(() => new Map())
+      : new Map();
 
   return (
     <div className="space-y-8">
@@ -252,7 +264,11 @@ async function TimelineWorkspace({ searchParams }: TimelinePageProps) {
               </div>
               <div className="grid gap-4 md:grid-cols-2">
                 {dated.map((memory) => (
-                  <MemoryCard key={memory.id} memory={memory} />
+                  <MemoryCard
+                    key={memory.id}
+                    memory={memory}
+                    evidence={evidenceMap.get(memory.id)}
+                  />
                 ))}
               </div>
             </section>
@@ -277,7 +293,11 @@ async function TimelineWorkspace({ searchParams }: TimelinePageProps) {
               </div>
               <div className="grid gap-4 md:grid-cols-2">
                 {undated.map((memory) => (
-                  <MemoryCard key={memory.id} memory={memory} />
+                  <MemoryCard
+                    key={memory.id}
+                    memory={memory}
+                    evidence={evidenceMap.get(memory.id)}
+                  />
                 ))}
               </div>
             </section>

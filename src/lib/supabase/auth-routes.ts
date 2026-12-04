@@ -2,6 +2,7 @@ export const PROTECTED_ROUTE_PREFIXES = [
   "/timeline",
   "/capture",
   "/ask",
+  "/graph",
   "/memories",
 ] as const;
 

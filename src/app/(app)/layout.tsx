@@ -1,13 +1,22 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Clock, FileSearch, LogOut, Plus } from "lucide-react";
+import { connection } from "next/server";
+import {
+  Clock,
+  FileSearch,
+  LogOut,
+  Network,
+  Plus,
+  Search,
+} from "lucide-react";
 import { signOutAction } from "@/app/(app)/actions";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { createClient } from "@/lib/supabase/server";
 
 async function AuthenticatedHeaderUser() {
+  await connection();
   const supabase = await createClient();
   const {
     data: { user },
@@ -60,6 +69,24 @@ export default function AppShellLayout({
               >
                 <Clock className="size-3.5" />
                 Timeline
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                nativeButton={false}
+                render={<Link href="/ask" />}
+              >
+                <Search className="size-3.5" />
+                Ask
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                nativeButton={false}
+                render={<Link href="/graph" />}
+              >
+                <Network className="size-3.5" />
+                Graph
               </Button>
               <Button
                 variant="ghost"

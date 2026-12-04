@@ -19,6 +19,27 @@ export type ProcessingStatus =
   | "ready"
   | "failed";
 
+export type ExtractionStatus =
+  | "pending"
+  | "processing"
+  | "completed"
+  | "failed";
+
+export type ExtractionReviewStatus =
+  | "pending_review"
+  | "accepted"
+  | "edited";
+
+export type KgEntityType =
+  | "person"
+  | "place"
+  | "event"
+  | "organization"
+  | "topic"
+  | "fact";
+
+export type KgEpistemicKind = "explicit_fact" | "ai_interpretation";
+
 type Relationship = {
   foreignKeyName: string;
   columns: string[];
@@ -226,6 +247,240 @@ export interface Database {
         };
         Relationships: Relationship[];
       };
+      memory_extractions: {
+        Row: {
+          id: string;
+          user_id: string;
+          memory_id: string;
+          status: ExtractionStatus;
+          review_status: ExtractionReviewStatus;
+          model: string | null;
+          extraction: Json | null;
+          error_message: string | null;
+          analyzed_at: string | null;
+          reviewed_at: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          memory_id: string;
+          status?: ExtractionStatus;
+          review_status?: ExtractionReviewStatus;
+          model?: string | null;
+          extraction?: Json | null;
+          error_message?: string | null;
+          analyzed_at?: string | null;
+          reviewed_at?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          user_id?: string;
+          memory_id?: string;
+          status?: ExtractionStatus;
+          review_status?: ExtractionReviewStatus;
+          model?: string | null;
+          extraction?: Json | null;
+          error_message?: string | null;
+          analyzed_at?: string | null;
+          reviewed_at?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: Relationship[];
+      };
+      kg_entities: {
+        Row: {
+          id: string;
+          user_id: string;
+          entity_type: KgEntityType;
+          canonical_name: string;
+          normalized_name: string;
+          description: string | null;
+          epistemic_kind: KgEpistemicKind;
+          confidence: number | null;
+          metadata: Json;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          entity_type: KgEntityType;
+          canonical_name: string;
+          normalized_name: string;
+          description?: string | null;
+          epistemic_kind?: KgEpistemicKind;
+          confidence?: number | null;
+          metadata?: Json;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          user_id?: string;
+          entity_type?: KgEntityType;
+          canonical_name?: string;
+          normalized_name?: string;
+          description?: string | null;
+          epistemic_kind?: KgEpistemicKind;
+          confidence?: number | null;
+          metadata?: Json;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: Relationship[];
+      };
+      kg_entity_aliases: {
+        Row: {
+          id: string;
+          user_id: string;
+          entity_id: string;
+          entity_type: KgEntityType;
+          alias: string;
+          normalized_alias: string;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          entity_id: string;
+          entity_type: KgEntityType;
+          alias: string;
+          normalized_alias: string;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          user_id?: string;
+          entity_id?: string;
+          entity_type?: KgEntityType;
+          alias?: string;
+          normalized_alias?: string;
+          created_at?: string;
+        };
+        Relationships: Relationship[];
+      };
+      kg_entity_mentions: {
+        Row: {
+          id: string;
+          user_id: string;
+          entity_id: string;
+          memory_id: string;
+          extraction_id: string | null;
+          epistemic_kind: KgEpistemicKind;
+          confidence: number | null;
+          source_refs: string[];
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          entity_id: string;
+          memory_id: string;
+          extraction_id?: string | null;
+          epistemic_kind?: KgEpistemicKind;
+          confidence?: number | null;
+          source_refs?: string[];
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          user_id?: string;
+          entity_id?: string;
+          memory_id?: string;
+          extraction_id?: string | null;
+          epistemic_kind?: KgEpistemicKind;
+          confidence?: number | null;
+          source_refs?: string[];
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: Relationship[];
+      };
+      kg_relationships: {
+        Row: {
+          id: string;
+          user_id: string;
+          source_entity_id: string;
+          relationship_type: string;
+          target_entity_id: string;
+          epistemic_kind: KgEpistemicKind;
+          confidence: number | null;
+          metadata: Json;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          source_entity_id: string;
+          relationship_type: string;
+          target_entity_id: string;
+          epistemic_kind?: KgEpistemicKind;
+          confidence?: number | null;
+          metadata?: Json;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          user_id?: string;
+          source_entity_id?: string;
+          relationship_type?: string;
+          target_entity_id?: string;
+          epistemic_kind?: KgEpistemicKind;
+          confidence?: number | null;
+          metadata?: Json;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: Relationship[];
+      };
+      kg_relationship_sources: {
+        Row: {
+          id: string;
+          user_id: string;
+          relationship_id: string;
+          memory_id: string;
+          extraction_id: string | null;
+          epistemic_kind: KgEpistemicKind;
+          confidence: number | null;
+          source_refs: string[];
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          relationship_id: string;
+          memory_id: string;
+          extraction_id?: string | null;
+          epistemic_kind?: KgEpistemicKind;
+          confidence?: number | null;
+          source_refs?: string[];
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          user_id?: string;
+          relationship_id?: string;
+          memory_id?: string;
+          extraction_id?: string | null;
+          epistemic_kind?: KgEpistemicKind;
+          confidence?: number | null;
+          source_refs?: string[];
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: Relationship[];
+      };
     };
     Views: Record<string, never>;
     Functions: {
@@ -261,5 +516,16 @@ export type Capture = Database["public"]["Tables"]["captures"]["Row"];
 export type Memory = Database["public"]["Tables"]["memories"]["Row"];
 export type MemoryEvidence = Database["public"]["Tables"]["memory_evidence"]["Row"];
 export type EvidenceChunk = Database["public"]["Tables"]["evidence_chunks"]["Row"];
+export type MemoryExtractionRow =
+  Database["public"]["Tables"]["memory_extractions"]["Row"];
+export type KgEntityRow = Database["public"]["Tables"]["kg_entities"]["Row"];
+export type KgEntityAliasRow =
+  Database["public"]["Tables"]["kg_entity_aliases"]["Row"];
+export type KgEntityMentionRow =
+  Database["public"]["Tables"]["kg_entity_mentions"]["Row"];
+export type KgRelationshipRow =
+  Database["public"]["Tables"]["kg_relationships"]["Row"];
+export type KgRelationshipSourceRow =
+  Database["public"]["Tables"]["kg_relationship_sources"]["Row"];
 export type SearchEvidenceResult =
   Database["public"]["Functions"]["search_evidence_chunks"]["Returns"][number];

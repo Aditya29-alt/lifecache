@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { AlertTriangle, ArrowLeft } from "lucide-react";
 import { MemoryForm } from "@/components/memories/memory-form";
 import { Button } from "@/components/ui/button";
@@ -11,6 +12,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { listMemoryEvidenceWithUrls } from "@/lib/memories/evidence";
 import { getUserMemoryById } from "@/lib/memories/queries";
 import { memoryIdSchema } from "@/lib/schemas/memory";
 import { createClient } from "@/lib/supabase/server";
@@ -20,6 +22,7 @@ interface EditMemoryPageProps {
 }
 
 async function EditMemoryLoader({ params }: EditMemoryPageProps) {
+  await connection();
   const { id } = await params;
 
   const supabase = await createClient();
@@ -117,7 +120,19 @@ async function EditMemoryLoader({ params }: EditMemoryPageProps) {
     );
   }
 
-  return <MemoryForm mode="edit" initialMemory={memory} />;
+  const initialEvidence = await listMemoryEvidenceWithUrls(
+    supabase,
+    user.id,
+    memory.id,
+  ).catch(() => []);
+
+  return (
+    <MemoryForm
+      mode="edit"
+      initialMemory={memory}
+      initialEvidence={initialEvidence}
+    />
+  );
 }
 
 export default function EditMemoryPage({ params }: EditMemoryPageProps) {

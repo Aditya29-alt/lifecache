@@ -1,4 +1,6 @@
+import Link from "next/link";
 import { Calendar, CalendarOff, Clock, MapPin } from "lucide-react";
+import { EvidenceGallery } from "@/components/memories/evidence-gallery";
 import { MemoryCardActions } from "@/components/memories/memory-card-actions";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -8,6 +10,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import type { MemoryEvidenceItem } from "@/lib/memories/evidence";
 import {
   formatMemoryCreatedAt,
   formatMemoryEventDate,
@@ -16,9 +19,10 @@ import type { Memory } from "@/lib/supabase/types";
 
 interface MemoryCardProps {
   memory: Memory;
+  evidence?: MemoryEvidenceItem[];
 }
 
-export function MemoryCard({ memory }: MemoryCardProps) {
+export function MemoryCard({ memory, evidence = [] }: MemoryCardProps) {
   const formattedEventDate = formatMemoryEventDate(memory.occurred_start);
   const formattedCreatedAt = formatMemoryCreatedAt(memory.created_at);
   const isUndated = formattedEventDate === null;
@@ -56,13 +60,22 @@ export function MemoryCard({ memory }: MemoryCardProps) {
           )}
         </div>
 
-        <CardTitle className="text-lg leading-snug">{memory.title}</CardTitle>
+        <CardTitle className="text-lg leading-snug">
+          <Link
+            href={`/memories/${memory.id}`}
+            className="hover:underline underline-offset-4"
+          >
+            {memory.title}
+          </Link>
+        </CardTitle>
       </CardHeader>
 
-      <CardContent className="flex-1 space-y-3">
+      <CardContent className="flex-1 space-y-4">
         <p className="whitespace-pre-wrap text-sm leading-6 text-muted-foreground">
           {memory.summary}
         </p>
+
+        <EvidenceGallery compact items={evidence} />
 
         {memory.tags.length > 0 && (
           <div className="flex flex-wrap gap-1.5 pt-1">

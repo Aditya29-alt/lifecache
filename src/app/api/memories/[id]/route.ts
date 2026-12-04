@@ -1,4 +1,12 @@
 import { NextResponse, type NextRequest } from "next/server";
+import {
+  cleanupMemoryFromKnowledgeGraph,
+  syncMemoryToKnowledgeGraph,
+} from "@/lib/graph/builder";
+import {
+  cleanupMemoryIndexCapture,
+  indexMemoryForSearch,
+} from "@/lib/memories/indexing";
 import { MEMORY_SELECT_COLUMNS } from "@/lib/memories/queries";
 import { memoryIdSchema, updateMemorySchema } from "@/lib/schemas/memory";
 import { createClient } from "@/lib/supabase/server";
@@ -118,6 +126,18 @@ export async function PATCH(request: NextRequest, context: RouteParamsContext) {
     return NextResponse.json({ error: "Memory not found." }, { status: 404 });
   }
 
+  try {
+    await indexMemoryForSearch(auth.supabase, auth.user.id, memory.id);
+  } catch {
+    // Never block memory updates when embedding generation is unavailable.
+  }
+
+  try {
+    await syncMemoryToKnowledgeGraph(auth.supabase, auth.user.id, memory.id);
+  } catch {
+    // Never block memory updates when knowledge graph sync is unavailable.
+  }
+
   return NextResponse.json({ memory }, { status: 200 });
 }
 
@@ -131,6 +151,12 @@ export async function DELETE(
   const auth = await authorizeMemoryRequest(context);
   if (!auth.ok) {
     return auth.errorResponse;
+  }
+
+  try {
+    await cleanupMemoryIndexCapture(auth.supabase, auth.user.id, auth.memoryId);
+  } catch {
+    // Non-blocking cleanup before deletion.
   }
 
   const { data: deleted, error: deleteError } = await auth.supabase
@@ -150,6 +176,16 @@ export async function DELETE(
 
   if (!deleted) {
     return NextResponse.json({ error: "Memory not found." }, { status: 404 });
+  }
+
+  try {
+    await cleanupMemoryFromKnowledgeGraph(
+      auth.supabase,
+      auth.user.id,
+      deleted.id,
+    );
+  } catch {
+    // Non-blocking orphan relationship/entity recalculation after memory deletion.
   }
 
   return NextResponse.json({ deletedId: deleted.id }, { status: 200 });

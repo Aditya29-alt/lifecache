@@ -5,23 +5,45 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Loader2, Pencil, Trash2 } from "lucide-react";
 import { toast } from "sonner";
+import {
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 
 interface MemoryCardActionsProps {
   memoryId: string;
   memoryTitle: string;
+  redirectOnDelete?: string;
 }
 
 export function MemoryCardActions({
   memoryId,
   memoryTitle,
+  redirectOnDelete,
 }: MemoryCardActionsProps) {
   const router = useRouter();
   const inFlightRef = useRef(false);
 
-  const [confirming, setConfirming] = useState(false);
+  const [dialogOpen, setDialogOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  function handleOpenChange(nextOpen: boolean) {
+    if (deleting) {
+      return;
+    }
+    setDialogOpen(nextOpen);
+    if (!nextOpen) {
+      setErrorMessage(null);
+    }
+  }
 
   async function handleConfirmDelete() {
     if (inFlightRef.current || deleting) {
@@ -50,7 +72,10 @@ export function MemoryCardActions({
       }
 
       toast.success(`Deleted "${memoryTitle}".`);
-      setConfirming(false);
+      setDialogOpen(false);
+      if (redirectOnDelete) {
+        router.push(redirectOnDelete);
+      }
       router.refresh();
     } catch (err) {
       const message =
@@ -61,57 +86,6 @@ export function MemoryCardActions({
       inFlightRef.current = false;
       setDeleting(false);
     }
-  }
-
-  if (confirming) {
-    return (
-      <div className="flex w-full flex-col gap-2">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="text-xs font-medium text-destructive">
-            Delete this memory?
-          </span>
-          <div className="flex items-center gap-1.5">
-            <Button
-              type="button"
-              variant="ghost"
-              size="xs"
-              onClick={() => {
-                setConfirming(false);
-                setErrorMessage(null);
-              }}
-              disabled={deleting}
-            >
-              Cancel
-            </Button>
-            <Button
-              type="button"
-              variant="destructive"
-              size="xs"
-              onClick={handleConfirmDelete}
-              disabled={deleting}
-            >
-              {deleting ? (
-                <>
-                  <Loader2 className="size-3 animate-spin" />
-                  Deleting...
-                </>
-              ) : (
-                <>
-                  <Trash2 className="size-3" />
-                  Confirm Delete
-                </>
-              )}
-            </Button>
-          </div>
-        </div>
-
-        {errorMessage && (
-          <p role="alert" className="text-xs text-destructive">
-            {errorMessage}
-          </p>
-        )}
-      </div>
-    );
   }
 
   return (
@@ -125,19 +99,66 @@ export function MemoryCardActions({
         <Pencil className="size-3" />
         Edit
       </Button>
-      <Button
-        type="button"
-        variant="ghost"
-        size="xs"
-        className="text-destructive hover:bg-destructive/10 hover:text-destructive"
-        onClick={() => {
-          setErrorMessage(null);
-          setConfirming(true);
-        }}
-      >
-        <Trash2 className="size-3" />
-        Delete
-      </Button>
+
+      <AlertDialog open={dialogOpen} onOpenChange={handleOpenChange}>
+        <AlertDialogTrigger
+          render={
+            <Button
+              type="button"
+              variant="ghost"
+              size="xs"
+              className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+            />
+          }
+        >
+          <Trash2 className="size-3" />
+          Delete
+        </AlertDialogTrigger>
+
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete this memory?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This will permanently remove{" "}
+              <span className="font-medium text-foreground">
+                &ldquo;{memoryTitle}&rdquo;
+              </span>{" "}
+              from your LifeCache vault. This action cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+
+          {errorMessage && (
+            <div
+              role="alert"
+              className="mt-4 rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive"
+            >
+              {errorMessage}
+            </div>
+          )}
+
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={deleting}>Cancel</AlertDialogCancel>
+            <Button
+              type="button"
+              variant="destructive"
+              onClick={handleConfirmDelete}
+              disabled={deleting}
+            >
+              {deleting ? (
+                <>
+                  <Loader2 className="size-4 animate-spin" />
+                  Deleting...
+                </>
+              ) : (
+                <>
+                  <Trash2 className="size-4" />
+                  Confirm Delete
+                </>
+              )}
+            </Button>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

@@ -1,9 +1,11 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { MemoryCreateForm } from "@/components/memories/memory-create-form";
 import { createClient } from "@/lib/supabase/server";
 
 async function NewMemoryGuard() {
+  await connection();
   const supabase = await createClient();
   const {
     data: { user },
